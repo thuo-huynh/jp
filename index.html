@@ -481,6 +481,7 @@
   <button class="tab-btn" data-tab="n2-frequent-vocab">127 từ N2 lặp nhiều</button>
   <button class="tab-btn" data-tab="n2-confusion-vocab">Từ vựng N2 hay nhầm</button>
   <button class="tab-btn" data-tab="session-review">Ôn tập phiên này</button>
+  <button class="tab-btn" data-tab="n2-exam-plan">Phân bổ thời gian &amp; mẹo thi N2</button>
 </div>
 
 <div id="counters" class="tab-panel">
@@ -3947,6 +3948,11 @@ Vì quan tâm đến lời nói, người Nhật cũng thường chơi chữ; đ
   </div>
 </div>
 
+<div id="n2-exam-plan" class="tab-panel">
+  <p style="margin:0 0 8px;font-size:13px"><a href="jlpt-n2-phan-bo-thoi-gian.html" target="_blank" rel="noopener">Mở trang riêng ↗</a></p>
+  <iframe id="n2-exam-plan-frame" src="jlpt-n2-phan-bo-thoi-gian.html" title="Phân bổ thời gian và mẹo thi JLPT N2" loading="lazy" scrolling="no" style="width:100%;border:0;display:block;min-height:600px"></iframe>
+</div>
+
 <div id="session-review" class="tab-panel">
   <div class="session-review-toolbar">
     <label for="session-date-select">Chọn ngày ôn tập</label>
@@ -4586,6 +4592,28 @@ Vì quan tâm đến lời nói, người Nhật cũng thường chơi chữ; đ
       localStorage.setItem('activeTab', btn.dataset.tab);
     });
   });
+  // N2 exam plan tab: size the embedded page to its full height.
+  const examPlanFrame = document.getElementById('n2-exam-plan-frame');
+  const fitExamPlanFrame = () => {
+    try {
+      const doc = examPlanFrame.contentDocument;
+      if (doc && doc.documentElement && doc.documentElement.scrollHeight) {
+        examPlanFrame.style.height = doc.documentElement.scrollHeight + 'px';
+      }
+    } catch (e) { /* cross-origin: keep min-height */ }
+  };
+  if (examPlanFrame) {
+    examPlanFrame.addEventListener('load', () => {
+      fitExamPlanFrame();
+      try {
+        if ('ResizeObserver' in window) new ResizeObserver(fitExamPlanFrame).observe(examPlanFrame.contentDocument.body);
+      } catch (e) {}
+    });
+    window.addEventListener('resize', fitExamPlanFrame);
+    tabButtons.forEach(btn => btn.addEventListener('click', () => {
+      if (btn.dataset.tab === 'n2-exam-plan') setTimeout(fitExamPlanFrame, 0);
+    }));
+  }
   const saved = localStorage.getItem('activeTab');
   if (saved && document.getElementById(saved)) {
     tabButtons.forEach(b => b.classList.toggle('active', b.dataset.tab === saved));
